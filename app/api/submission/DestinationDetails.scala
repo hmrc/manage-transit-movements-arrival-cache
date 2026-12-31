@@ -35,9 +35,7 @@ object customsOfficeOfDestinationActualType03 {
   def reads: Reads[CustomsOfficeOfDestinationActualType03] =
     (identificationPath \ "destinationOffice" \ "id")
       .read[String]
-      .map(
-        x => CustomsOfficeOfDestinationActualType03(x)
-      )
+      .map(x => CustomsOfficeOfDestinationActualType03(x))
 
 }
 
@@ -46,8 +44,6 @@ object traderAtDestinationType01 {
   def reads: Reads[TraderAtDestinationType01] =
     (identificationPath \ "identificationNumber")
       .read[String]
-      .map(
-        x => TraderAtDestinationType01(x)
-      )
+      .map(x => TraderAtDestinationType01(x))
 
 }

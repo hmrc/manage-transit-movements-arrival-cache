@@ -28,12 +28,8 @@ class SubmissionStatusSpec extends SpecBase with Generators {
 
     "reads" should {
       "deserialise" when {
-        "valid status" in {
-          forAll(arbitrary[SubmissionStatus]) {
-            state =>
-              JsString(state.asString).as[SubmissionStatus] shouldEqual state
-          }
-        }
+        "valid status" in
+          forAll(arbitrary[SubmissionStatus])(state => JsString(state.asString).as[SubmissionStatus] shouldEqual state)
       }
 
       "fail to deserialise" when {
@@ -44,12 +40,9 @@ class SubmissionStatusSpec extends SpecBase with Generators {
     }
 
     "writes" should {
-      "serialise" in {
-        forAll(arbitrary[SubmissionStatus]) {
-          state =>
-            Json.toJson(state) shouldEqual JsString(state.asString)
-        }
-      }
+      "serialise" in
+        forAll(arbitrary[SubmissionStatus])(state => Json.toJson(state) shouldEqual JsString(state.asString))
     }
   }
+
 }

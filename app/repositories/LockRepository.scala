@@ -30,9 +30,9 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class LockRepository @Inject() (
-  mongoComponent: MongoComponent,
-  appConfig: AppConfig,
-  dateTimeService: DateTimeService
+    mongoComponent: MongoComponent,
+    appConfig: AppConfig,
+    dateTimeService: DateTimeService
 )(implicit ec: ExecutionContext)
     extends PlayMongoRepository[Lock](
       mongoComponent = mongoComponent,
@@ -113,6 +113,7 @@ class LockRepository @Inject() (
       .head()
       .map(_.wasAcknowledged())
   }
+
 }
 
 object LockRepository {
@@ -125,7 +126,9 @@ object LockRepository {
 
     val userAnswersLastUpdatedIndex: IndexModel = IndexModel(
       keys = Indexes.ascending("lastUpdated"),
-      indexOptions = IndexOptions().name("draft-lock-last-updated-index").expireAfter(appConfig.lockTTLInMins.toLong, TimeUnit.MINUTES)
+      indexOptions = IndexOptions()
+        .name("draft-lock-last-updated-index")
+        .expireAfter(appConfig.lockTTLInMins.toLong, TimeUnit.MINUTES)
     )
 
     val eoriNumberAndMrnCompoundIndex: IndexModel = IndexModel(
@@ -135,4 +138,5 @@ object LockRepository {
 
     Seq(userAnswersCreatedAtIndex, userAnswersLastUpdatedIndex, eoriNumberAndMrnCompoundIndex)
   }
+
 }

@@ -43,7 +43,5 @@ object SubmissionStatus {
     case x                               => JsError(s"Could not read $x as SubmissionStatus")
   }
 
-  implicit val writes: Writes[SubmissionStatus] = Writes {
-    state => JsString(state.asString)
-  }
+  implicit val writes: Writes[SubmissionStatus] = Writes(state => JsString(state.asString))
 }

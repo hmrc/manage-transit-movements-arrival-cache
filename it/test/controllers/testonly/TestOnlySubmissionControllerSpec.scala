@@ -38,10 +38,10 @@ class TestOnlySubmissionControllerSpec extends CacheRepositorySpecBase {
     "body cannot be read as UserAnswers" should {
       "respond with 400 status" in {
         val json = Json.parse("""
-            |{
-            |  "foo" : "bar"
-            |}
-            |""".stripMargin)
+                                |{
+                                |  "foo" : "bar"
+                                |}
+                                |""".stripMargin)
         val response = wsClient
           .url(url)
           .post(json)
@@ -66,33 +66,33 @@ class TestOnlySubmissionControllerSpec extends CacheRepositorySpecBase {
 
       val data = Json
         .parse("""
-            |{
-            |  "identification" : {
-            |    "destinationOffice" : {
-            |      "id" : "GB000011",
-            |      "name" : "Birmingham Airport",
-            |      "countryId" : "GB",
-            |      "phoneNumber" : "+44 (0)3000 739684"
-            |    },
-            |    "isSimplifiedProcedure" : "normal",
-            |    "identificationNumber" : "GB123456789000"
-            |  },
-            |  "locationOfGoods" : {
-            |    "typeOfLocation" : {
-            |      "type" : "A",
-            |      "description" : "Designated location"
-            |    },
-            |    "qualifierOfIdentification" : {
-            |      "qualifier" : "U",
-            |      "description" : "UN/LOCODE"
-            |    },
-            |    "qualifierOfIdentificationDetails" : {
-            |      "unlocode" : "DEBER"
-            |    },
-            |    "addContactPerson" : false
-            |  }
-            |}
-            |""".stripMargin)
+                 |{
+                 |  "identification" : {
+                 |    "destinationOffice" : {
+                 |      "id" : "GB000011",
+                 |      "name" : "Birmingham Airport",
+                 |      "countryId" : "GB",
+                 |      "phoneNumber" : "+44 (0)3000 739684"
+                 |    },
+                 |    "isSimplifiedProcedure" : "normal",
+                 |    "identificationNumber" : "GB123456789000"
+                 |  },
+                 |  "locationOfGoods" : {
+                 |    "typeOfLocation" : {
+                 |      "type" : "A",
+                 |      "description" : "Designated location"
+                 |    },
+                 |    "qualifierOfIdentification" : {
+                 |      "qualifier" : "U",
+                 |      "description" : "UN/LOCODE"
+                 |    },
+                 |    "qualifierOfIdentificationDetails" : {
+                 |      "unlocode" : "DEBER"
+                 |    },
+                 |    "addContactPerson" : false
+                 |  }
+                 |}
+                 |""".stripMargin)
         .as[JsObject]
 
       "body is not encrypted" should {
@@ -144,4 +144,5 @@ class TestOnlySubmissionControllerSpec extends CacheRepositorySpecBase {
       }
     }
   }
+
 }

@@ -62,4 +62,5 @@ trait ModelGenerators {
     Arbitrary {
       Gen.const(XMLCalendar("2025-08-11"))
     }
+
 }

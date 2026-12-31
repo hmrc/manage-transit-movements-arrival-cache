@@ -23,10 +23,10 @@ import java.time.Instant
 import java.util.UUID
 
 final case class UserAnswers(
-  metadata: Metadata,
-  createdAt: Instant,
-  lastUpdated: Instant,
-  id: UUID
+    metadata: Metadata,
+    createdAt: Instant,
+    lastUpdated: Instant,
+    id: UUID
 ) {
 
   val mrn: String        = metadata.mrn
@@ -34,6 +34,7 @@ final case class UserAnswers(
 
   def get[A](path: JsPath)(implicit rds: Reads[A]): Option[A] =
     Reads.optionNoError(Reads.at(path)).reads(metadata.data).getOrElse(None)
+
 }
 
 object UserAnswers {
@@ -53,21 +54,15 @@ object UserAnswers {
     )
 
   private def reads(implicit instantReads: Reads[Instant], metaDataReads: Reads[Metadata]): Reads[UserAnswers] =
-    (
-      __.read[Metadata] and
-        (__ \ "createdAt").read[Instant] and
-        (__ \ "lastUpdated").read[Instant] and
-        (__ \ "_id").read[UUID]
-    )(UserAnswers.apply)
+    __.read[Metadata]
+      .and((__ \ "createdAt").read[Instant])
+      .and((__ \ "lastUpdated").read[Instant])
+      .and((__ \ "_id").read[UUID])(UserAnswers.apply)
 
   private def writes(implicit instantWrites: Writes[Instant], metaDataWrites: Writes[Metadata]): Writes[UserAnswers] =
-    (
-      __.write[Metadata] and
-        (__ \ "createdAt").write[Instant] and
-        (__ \ "lastUpdated").write[Instant] and
-        (__ \ "_id").write[UUID]
-    )(
-      ua => Tuple.fromProductTyped(ua)
-    )
+    __.write[Metadata]
+      .and((__ \ "createdAt").write[Instant])
+      .and((__ \ "lastUpdated").write[Instant])
+      .and((__ \ "_id").write[UUID])(ua => Tuple.fromProductTyped(ua))
 
 }

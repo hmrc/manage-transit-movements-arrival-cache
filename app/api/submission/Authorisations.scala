@@ -22,7 +22,9 @@ import play.api.libs.json.Reads
 
 object Authorisations {
 
-  def transform(uA: UserAnswers): Seq[AuthorisationType01] = uA.metadata.data.as[Seq[AuthorisationType01]](authorisationType01.reads)
+  def transform(uA: UserAnswers): Seq[AuthorisationType01] =
+    uA.metadata.data.as[Seq[AuthorisationType01]](authorisationType01.reads)
+
 }
 
 object authorisationType01 {
@@ -33,4 +35,5 @@ object authorisationType01 {
       case Some(referenceNumber) => Seq(AuthorisationType01(1, "C522", referenceNumber))
       case None                  => Nil
     }
+
 }

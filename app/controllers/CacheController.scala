@@ -31,57 +31,55 @@ import scala.util.control.NonFatal
 
 @Singleton()
 class CacheController @Inject() (
-  cc: ControllerComponents,
-  actions: Actions,
-  cacheRepository: CacheRepository,
-  userAnswersSummaryService: UserAnswersSummaryService
+    cc: ControllerComponents,
+    actions: Actions,
+    cacheRepository: CacheRepository,
+    userAnswersSummaryService: UserAnswersSummaryService
 )(implicit ec: ExecutionContext)
     extends BackendController(cc)
     with Logging {
 
-  def get(mrn: String): Action[AnyContent] = actions.authenticate().async {
-    implicit request =>
-      cacheRepository
-        .get(mrn, request.eoriNumber)
-        .map {
-          case Some(userAnswers) =>
-            Ok(Json.toJson(userAnswers))
-          case None =>
-            logger.warn(s"No document found for MRN '$mrn' and EORI '${request.eoriNumber}'")
-            NotFound
-        }
-        .recover {
-          case NonFatal(e) =>
-            logger.error("Failed to read user answers from mongo", e)
-            InternalServerError
-        }
-  }
-
-  def post(mrn: String): Action[JsValue] = actions.authenticate().async(parse.json) {
-    implicit request =>
-      request.body.validate[Metadata] match {
-        case JsSuccess(data, _) =>
-          if (request.eoriNumber == data.eoriNumber) {
-            set(data)
-          } else {
-            logger.warn(s"Enrolment EORI (${request.eoriNumber}) does not match EORI in user answers (${data.eoriNumber})")
-            Future.successful(Forbidden)
-          }
-        case JsError(errors) =>
-          logger.warn(s"Failed to validate request body as UserAnswers: $errors")
-          Future.successful(BadRequest)
+  def get(mrn: String): Action[AnyContent] = actions.authenticate().async { implicit request =>
+    cacheRepository
+      .get(mrn, request.eoriNumber)
+      .map {
+        case Some(userAnswers) =>
+          Ok(Json.toJson(userAnswers))
+        case None =>
+          logger.warn(s"No document found for MRN '$mrn' and EORI '${request.eoriNumber}'")
+          NotFound
+      }
+      .recover { case NonFatal(e) =>
+        logger.error("Failed to read user answers from mongo", e)
+        InternalServerError
       }
   }
 
-  def put(): Action[JsValue] = actions.authenticate().async(parse.json) {
-    implicit request =>
-      request.body.validate[String] match {
-        case JsSuccess(mrn, _) =>
-          set(Metadata(mrn, request.eoriNumber, Json.obj(), SubmissionStatus.NotSubmitted))
-        case JsError(errors) =>
-          logger.warn(s"Failed to validate request body as String: $errors")
-          Future.successful(BadRequest)
-      }
+  def post(mrn: String): Action[JsValue] = actions.authenticate().async(parse.json) { implicit request =>
+    request.body.validate[Metadata] match {
+      case JsSuccess(data, _) =>
+        if (request.eoriNumber == data.eoriNumber) {
+          set(data)
+        } else {
+          logger.warn(
+            s"Enrolment EORI (${request.eoriNumber}) does not match EORI in user answers (${data.eoriNumber})"
+          )
+          Future.successful(Forbidden)
+        }
+      case JsError(errors) =>
+        logger.warn(s"Failed to validate request body as UserAnswers: $errors")
+        Future.successful(BadRequest)
+    }
+  }
+
+  def put(): Action[JsValue] = actions.authenticate().async(parse.json) { implicit request =>
+    request.body.validate[String] match {
+      case JsSuccess(mrn, _) =>
+        set(Metadata(mrn, request.eoriNumber, Json.obj(), SubmissionStatus.NotSubmitted))
+      case JsError(errors) =>
+        logger.warn(s"Failed to validate request body as String: $errors")
+        Future.successful(BadRequest)
+    }
   }
 
   private def set(data: Metadata): Future[Status] =
@@ -93,37 +91,36 @@ class CacheController @Inject() (
           logger.error("Write was not acknowledged")
           InternalServerError
       }
-      .recover {
-        case NonFatal(e) =>
-          logger.error("Failed to write user answers to mongo", e)
-          InternalServerError
+      .recover { case NonFatal(e) =>
+        logger.error("Failed to write user answers to mongo", e)
+        InternalServerError
       }
 
-  def delete(mrn: String): Action[AnyContent] = actions.authenticate().async {
-    implicit request =>
-      cacheRepository
-        .remove(mrn, request.eoriNumber)
-        .map {
-          _ => Ok
-        }
-        .recover {
-          case NonFatal(e) =>
-            logger.error("Failed to delete draft", e)
-            InternalServerError
-        }
+  def delete(mrn: String): Action[AnyContent] = actions.authenticate().async { implicit request =>
+    cacheRepository
+      .remove(mrn, request.eoriNumber)
+      .map(_ => Ok)
+      .recover { case NonFatal(e) =>
+        logger.error("Failed to delete draft", e)
+        InternalServerError
+      }
   }
 
-  def getAll(mrn: Option[String] = None, limit: Option[Int] = None, skip: Option[Int] = None, sortBy: Option[String] = None): Action[AnyContent] =
-    actions.authenticate().async {
-      implicit request =>
-        cacheRepository
-          .getAll(request.eoriNumber, mrn, limit, skip, sortBy)
-          .map(userAnswersSummaryService.toHateoas)
-          .map(Ok(_))
-          .recover {
-            case NonFatal(e) =>
-              logger.error("Failed to read user answers summary from mongo", e)
-              InternalServerError
-          }
+  def getAll(
+      mrn: Option[String] = None,
+      limit: Option[Int] = None,
+      skip: Option[Int] = None,
+      sortBy: Option[String] = None
+  ): Action[AnyContent] =
+    actions.authenticate().async { implicit request =>
+      cacheRepository
+        .getAll(request.eoriNumber, mrn, limit, skip, sortBy)
+        .map(userAnswersSummaryService.toHateoas)
+        .map(Ok(_))
+        .recover { case NonFatal(e) =>
+          logger.error("Failed to read user answers summary from mongo", e)
+          InternalServerError
+        }
     }
+
 }

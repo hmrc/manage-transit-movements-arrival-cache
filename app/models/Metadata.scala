@@ -20,10 +20,10 @@ import play.api.libs.functional.syntax._
 import play.api.libs.json._
 
 case class Metadata(
-  mrn: String,
-  eoriNumber: String,
-  data: JsObject,
-  submissionStatus: SubmissionStatus
+    mrn: String,
+    eoriNumber: String,
+    data: JsObject,
+    submissionStatus: SubmissionStatus
 )
 
 object Metadata {
@@ -33,20 +33,17 @@ object Metadata {
   implicit val nonSensitiveWrites: Writes[Metadata] = Json.writes[Metadata]
 
   def sensitiveReads(implicit sensitiveFormats: SensitiveFormats): Reads[Metadata] =
-    (
-      (__ \ "mrn").read[String] and
-        (__ \ "eoriNumber").read[String] and
-        (__ \ "data").read[JsObject](sensitiveFormats.jsObjectReads) and
-        (__ \ "submissionStatus").read[SubmissionStatus]
-    )(Metadata.apply)
+    (__ \ "mrn")
+      .read[String]
+      .and((__ \ "eoriNumber").read[String])
+      .and((__ \ "data").read[JsObject](sensitiveFormats.jsObjectReads))
+      .and((__ \ "submissionStatus").read[SubmissionStatus])(Metadata.apply)
 
   def sensitiveWrites(implicit sensitiveFormats: SensitiveFormats): Writes[Metadata] =
-    (
-      (__ \ "mrn").write[String] and
-        (__ \ "eoriNumber").write[String] and
-        (__ \ "data").write[JsObject](sensitiveFormats.jsObjectWrites) and
-        (__ \ "submissionStatus").write[SubmissionStatus]
-    )(
-      md => Tuple.fromProductTyped(md)
-    )
+    (__ \ "mrn")
+      .write[String]
+      .and((__ \ "eoriNumber").write[String])
+      .and((__ \ "data").write[JsObject](sensitiveFormats.jsObjectWrites))
+      .and((__ \ "submissionStatus").write[SubmissionStatus])(md => Tuple.fromProductTyped(md))
+
 }

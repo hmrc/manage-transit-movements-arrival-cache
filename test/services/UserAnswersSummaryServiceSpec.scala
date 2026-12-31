@@ -102,4 +102,5 @@ class UserAnswersSummaryServiceSpec extends SpecBase {
       service.toHateoas(userAnswersSummary) shouldEqual expectedResult
     }
   }
+
 }

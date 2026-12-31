@@ -26,8 +26,8 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ApiService @Inject() (
-  apiConnector: ApiConnector,
-  declaration: Declaration
+    apiConnector: ApiConnector,
+    declaration: Declaration
 ) {
 
   def submitDeclaration(userAnswers: UserAnswers, version: Phase)(implicit hc: HeaderCarrier): Future[HttpResponse] =
@@ -35,8 +35,7 @@ class ApiService @Inject() (
 
   def get(mrn: String, version: Phase)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Option[Messages]] =
     apiConnector.getArrival(mrn, version).flatMap {
-      _.traverse {
-        arrival => apiConnector.getMessages(arrival.id, version)
-      }
+      _.traverse(arrival => apiConnector.getMessages(arrival.id, version))
     }
+
 }

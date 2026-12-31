@@ -132,7 +132,7 @@ class CacheRepositorySpec extends CacheRepositorySpecBase {
       firstGet.eoriNumber shouldEqual secondGet.eoriNumber
       firstGet.metadata shouldNot equal(secondGet.metadata)
       firstGet.createdAt shouldEqual secondGet.createdAt
-      firstGet.lastUpdated `isBefore` secondGet.lastUpdated shouldEqual true
+      firstGet.lastUpdated.`isBefore`(secondGet.lastUpdated) shouldEqual true
     }
   }
 
@@ -545,7 +545,8 @@ class CacheRepositorySpec extends CacheRepositorySpecBase {
         insert(userAnswers3).futureValue
         insert(userAnswers2).futureValue
 
-        val result = repository.getAll(userAnswers1.eoriNumber, sortBy = Some(SortByCreatedAtAsc.convertParams)).futureValue
+        val result =
+          repository.getAll(userAnswers1.eoriNumber, sortBy = Some(SortByCreatedAtAsc.convertParams)).futureValue
 
         result match {
           case UserAnswersSummary(_, userAnswers, _, _) =>
@@ -567,7 +568,8 @@ class CacheRepositorySpec extends CacheRepositorySpecBase {
         insert(userAnswers3).futureValue
         insert(userAnswers2).futureValue
 
-        val result = repository.getAll(userAnswers1.eoriNumber, sortBy = Some(SortByCreatedAtDesc.convertParams)).futureValue
+        val result =
+          repository.getAll(userAnswers1.eoriNumber, sortBy = Some(SortByCreatedAtDesc.convertParams)).futureValue
 
         result match {
           case UserAnswersSummary(_, userAnswers, _, _) =>
@@ -623,4 +625,5 @@ class CacheRepositorySpec extends CacheRepositorySpecBase {
       eoriMrnIndex.get("key").get shouldEqual BsonDocument("eoriNumber" -> 1, "mrn" -> 1)
     }
   }
+
 }

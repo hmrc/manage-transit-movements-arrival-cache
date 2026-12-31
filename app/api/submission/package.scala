@@ -36,6 +36,7 @@ package object submission {
         case value: JsArray => JsSuccess(value.readValuesAs[T])
         case _              => throw new Exception(s"$path did not contain an array")
       }
+
   }
 
   implicit class RichJsArray(arr: JsArray) {
@@ -43,14 +44,11 @@ package object submission {
     def zipWithIndex: List[(JsValue, Int)] = arr.value.toList.zipWithIndex
 
     def readValuesAs[T](implicit reads: Int => Reads[T]): Seq[T] =
-      arr.mapWithSequenceNumber {
-        case (value, index) => value.as[T](reads(index))
-      }
+      arr.mapWithSequenceNumber { case (value, index) => value.as[T](reads(index)) }
 
     def mapWithSequenceNumber[T](f: (JsValue, Int) => T): Seq[T] =
-      arr.zipWithIndex.map {
-        case (value, i) => f(value, i + 1)
-      }
+      arr.zipWithIndex.map { case (value, i) => f(value, i + 1) }
+
   }
 
   implicit def boolToFlag(x: Option[Boolean]): Option[Flag] =
