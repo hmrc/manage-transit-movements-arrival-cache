@@ -29,7 +29,9 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 import scala.xml.NodeSeq
 
-class ApiConnector @Inject() (http: HttpClientV2, appConfig: AppConfig)(implicit ec: ExecutionContext) extends HttpErrorFunctions with Logging {
+class ApiConnector @Inject() (http: HttpClientV2, appConfig: AppConfig)(implicit ec: ExecutionContext)
+    extends HttpErrorFunctions
+    with Logging {
 
   def submitDeclaration(xml: NodeSeq, version: Phase)(implicit hc: HeaderCarrier): Future[HttpResponse] = {
     val url = url"${appConfig.apiUrl}/movements/arrivals"
@@ -58,4 +60,5 @@ class ApiConnector @Inject() (http: HttpClientV2, appConfig: AppConfig)(implicit
       .setHeader(ACCEPT -> s"application/vnd.hmrc.${version.apiVersion}+json")
       .execute[Messages]
   }
+
 }

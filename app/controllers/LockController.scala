@@ -27,36 +27,33 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton()
 class LockController @Inject() (
-  cc: ControllerComponents,
-  actions: Actions,
-  lockRepository: LockRepository
+    cc: ControllerComponents,
+    actions: Actions,
+    lockRepository: LockRepository
 )(implicit ec: ExecutionContext)
     extends BackendController(cc)
     with Logging {
 
-  def checkLock(mrn: String): Action[AnyContent] = actions.authenticate().async {
-    implicit request =>
-      hc.sessionId
-        .map {
-          sessionId =>
-            lockRepository.lock(sessionId.value, request.eoriNumber, mrn).map {
-              case true  => Ok
-              case false => Locked
-            }
+  def checkLock(mrn: String): Action[AnyContent] = actions.authenticate().async { implicit request =>
+    hc.sessionId
+      .map { sessionId =>
+        lockRepository.lock(sessionId.value, request.eoriNumber, mrn).map {
+          case true  => Ok
+          case false => Locked
         }
-        .getOrElse(Future.successful(BadRequest))
+      }
+      .getOrElse(Future.successful(BadRequest))
   }
 
-  def deleteLock(mrn: String): Action[AnyContent] = actions.authenticate().async {
-    implicit request =>
-      hc.sessionId
-        .map {
-          sessionId =>
-            lockRepository.unlock(request.eoriNumber, mrn, sessionId.value).map {
-              case true  => Ok
-              case false => InternalServerError
-            }
+  def deleteLock(mrn: String): Action[AnyContent] = actions.authenticate().async { implicit request =>
+    hc.sessionId
+      .map { sessionId =>
+        lockRepository.unlock(request.eoriNumber, mrn, sessionId.value).map {
+          case true  => Ok
+          case false => InternalServerError
         }
-        .getOrElse(Future.successful(BadRequest))
+      }
+      .getOrElse(Future.successful(BadRequest))
   }
+
 }

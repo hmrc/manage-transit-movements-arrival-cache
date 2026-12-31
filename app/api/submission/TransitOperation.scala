@@ -26,6 +26,7 @@ object TransitOperation {
 
   def transform(uA: UserAnswers, version: Phase): TransitOperationType01 =
     uA.metadata.data.as[TransitOperationType01](transitOperationType01.reads(uA.mrn, version))
+
 }
 
 object transitOperationType01 {
@@ -37,15 +38,15 @@ object transitOperationType01 {
   }
 
   def reads(mrn: String, version: Phase): Reads[TransitOperationType01] =
-    isSimplifiedReader.map {
-      isSimplified =>
-        TransitOperationType01(
-          MRN = mrn,
-          arrivalNotificationDateAndTime = LocalDateTime.now(),
-          simplifiedProcedure = isSimplified,
-          incidentFlag = version match
-            case Phase.Phase5 => Some(Number0)
-            case Phase.Phase6 => None
-        )
+    isSimplifiedReader.map { isSimplified =>
+      TransitOperationType01(
+        MRN = mrn,
+        arrivalNotificationDateAndTime = LocalDateTime.now(),
+        simplifiedProcedure = isSimplified,
+        incidentFlag = version match
+          case Phase.Phase5 => Some(Number0)
+          case Phase.Phase6 => None
+      )
     }
+
 }

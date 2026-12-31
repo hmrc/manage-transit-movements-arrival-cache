@@ -53,72 +53,67 @@ class ApiServiceSpec extends SpecBase with BeforeAndAfterEach with ScalaCheckPro
   private val service = new ApiService(mockApiConnector, mockDeclaration)
 
   "submitDeclaration" must {
-    "call connector" in {
-      forAll(arbitrary[Phase]) {
-        version =>
-          beforeEach()
+    "call connector" in
+      forAll(arbitrary[Phase]) { version =>
+        beforeEach()
 
-          val userAnswers    = emptyUserAnswers
-          val expectedResult = HttpResponse(OK, "")
+        val userAnswers    = emptyUserAnswers
+        val expectedResult = HttpResponse(OK, "")
 
-          when(mockDeclaration.transform(any(), any()))
-            .thenReturn(xml)
+        when(mockDeclaration.transform(any(), any()))
+          .thenReturn(xml)
 
-          when(mockApiConnector.submitDeclaration(any(), any())(any())).thenReturn(Future.successful(expectedResult))
+        when(mockApiConnector.submitDeclaration(any(), any())(any())).thenReturn(Future.successful(expectedResult))
 
-          val result = service.submitDeclaration(userAnswers, version).futureValue
-          result shouldEqual expectedResult
+        val result = service.submitDeclaration(userAnswers, version).futureValue
+        result shouldEqual expectedResult
 
-          verify(mockApiConnector).submitDeclaration(eqTo(xml), eqTo(version))(any())
+        verify(mockApiConnector).submitDeclaration(eqTo(xml), eqTo(version))(any())
       }
-    }
   }
 
   "get" when {
     val mrn = "27WF9X1FQ9RCKN0TM3"
 
     "no arrival found" must {
-      "return None" in {
-        forAll(arbitrary[Phase]) {
-          version =>
-            beforeEach()
+      "return None" in
+        forAll(arbitrary[Phase]) { version =>
+          beforeEach()
 
-            when(mockApiConnector.getArrival(any(), any())(any()))
-              .thenReturn(Future.successful(None))
+          when(mockApiConnector.getArrival(any(), any())(any()))
+            .thenReturn(Future.successful(None))
 
-            val result = service.get(mrn, version).futureValue
-            result shouldEqual None
+          val result = service.get(mrn, version).futureValue
+          result shouldEqual None
 
-            verify(mockApiConnector).getArrival(eqTo(mrn), eqTo(version))(any())
+          verify(mockApiConnector).getArrival(eqTo(mrn), eqTo(version))(any())
         }
-      }
     }
 
     "arrival found" when {
       val arrivalId = "63498209a2d89ad8"
 
       "messages found" must {
-        "return list of messages" in {
-          forAll(arbitrary[Phase]) {
-            version =>
-              beforeEach()
+        "return list of messages" in
+          forAll(arbitrary[Phase]) { version =>
+            beforeEach()
 
-              when(mockApiConnector.getArrival(any(), any())(any()))
-                .thenReturn(Future.successful(Some(Arrival(arrivalId, mrn))))
+            when(mockApiConnector.getArrival(any(), any())(any()))
+              .thenReturn(Future.successful(Some(Arrival(arrivalId, mrn))))
 
-              val messages = Messages(Seq(Message("IE007", LocalDateTime.now())))
+            val messages = Messages(Seq(Message("IE007", LocalDateTime.now())))
 
-              when(mockApiConnector.getMessages(any(), any())(any()))
-                .thenReturn(Future.successful(messages))
+            when(mockApiConnector.getMessages(any(), any())(any()))
+              .thenReturn(Future.successful(messages))
 
-              val result = service.get(mrn, version).futureValue
-              result shouldEqual Some(messages)
+            val result = service.get(mrn, version).futureValue
+            result shouldEqual Some(messages)
 
-              verify(mockApiConnector).getArrival(eqTo(mrn), eqTo(version))(any())
-              verify(mockApiConnector).getMessages(eqTo(arrivalId), eqTo(version))(any())
+            verify(mockApiConnector).getArrival(eqTo(mrn), eqTo(version))(any())
+            verify(mockApiConnector).getMessages(eqTo(arrivalId), eqTo(version))(any())
           }
-        }
       }
     }
   }
+
 }

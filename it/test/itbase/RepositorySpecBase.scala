@@ -54,4 +54,5 @@ trait RepositorySpecBase extends ItSpecBase {
     lastUpdated = Instant.now(),
     id = UUID.randomUUID()
   )
+
 }

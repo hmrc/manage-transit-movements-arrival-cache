@@ -28,7 +28,14 @@ import uk.gov.hmrc.http.HeaderCarrier
 import java.time.Instant
 import java.util.UUID
 
-trait SpecBase extends AnyWordSpec with Matchers with MockitoSugar with OptionValues with EitherValues with ScalaFutures with IntegrationPatience {
+trait SpecBase
+    extends AnyWordSpec
+    with Matchers
+    with MockitoSugar
+    with OptionValues
+    with EitherValues
+    with ScalaFutures
+    with IntegrationPatience {
 
   val mrn        = "mrn"
   val eoriNumber = "eori"
@@ -49,4 +56,5 @@ trait SpecBase extends AnyWordSpec with Matchers with MockitoSugar with OptionVa
     lastUpdated = Instant.now(),
     id = UUID.randomUUID()
   )
+
 }

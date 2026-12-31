@@ -305,7 +305,8 @@ class CacheControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
         val result  = route(app, request).value
 
         status(result) shouldEqual OK
-        contentAsJson(result) shouldEqual Json.parse(s"""
+        contentAsJson(result) shouldEqual Json.parse(
+          s"""
              |{
              |  "eoriNumber": "eori",
              |  "totalMovements": 2,
@@ -337,7 +338,8 @@ class CacheControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
              |    }
              |  ]
              |}
-             |""".stripMargin)
+             |""".stripMargin
+        )
         verify(mockCacheRepository).getAll(eqTo(eoriNumber), any(), any(), any(), any())
       }
     }

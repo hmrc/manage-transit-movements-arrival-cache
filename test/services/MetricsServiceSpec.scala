@@ -58,35 +58,32 @@ class MetricsServiceSpec extends SpecBase with BeforeAndAfterEach with ScalaChec
         verify(mockMetricRegistry).counter(eqTo("ArrivalNotification"))
       }
 
-      "4xx response" in {
-        forAll(Gen.choose(400, 499)) {
-          status =>
-            beforeEach()
-            when(mockMetrics.defaultRegistry).thenReturn(mockMetricRegistry)
-            when(mockMetricRegistry.counter(any())).thenReturn(new Counter())
+      "4xx response" in
+        forAll(Gen.choose(400, 499)) { status =>
+          beforeEach()
+          when(mockMetrics.defaultRegistry).thenReturn(mockMetricRegistry)
+          when(mockMetricRegistry.counter(any())).thenReturn(new Counter())
 
-            val response = HttpResponse(status, "")
+          val response = HttpResponse(status, "")
 
-            service.increment(response)
+          service.increment(response)
 
-            verify(mockMetricRegistry).counter(eqTo("ArrivalNotification-4xx"))
+          verify(mockMetricRegistry).counter(eqTo("ArrivalNotification-4xx"))
         }
-      }
 
-      "5xx response" in {
-        forAll(Gen.choose(500, 599)) {
-          status =>
-            beforeEach()
-            when(mockMetrics.defaultRegistry).thenReturn(mockMetricRegistry)
-            when(mockMetricRegistry.counter(any())).thenReturn(new Counter())
+      "5xx response" in
+        forAll(Gen.choose(500, 599)) { status =>
+          beforeEach()
+          when(mockMetrics.defaultRegistry).thenReturn(mockMetricRegistry)
+          when(mockMetricRegistry.counter(any())).thenReturn(new Counter())
 
-            val response = HttpResponse(status, "")
+          val response = HttpResponse(status, "")
 
-            service.increment(response)
+          service.increment(response)
 
-            verify(mockMetricRegistry).counter(eqTo("ArrivalNotification-5xx"))
+          verify(mockMetricRegistry).counter(eqTo("ArrivalNotification-5xx"))
         }
-      }
     }
   }
+
 }

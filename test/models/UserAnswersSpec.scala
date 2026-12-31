@@ -42,16 +42,16 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
     "being passed between backend and frontend" should {
 
       val json: JsValue = Json.parse(s"""
-          |{
-          |  "_id" : "$uuid",
-          |  "mrn" : "$mrn",
-          |  "eoriNumber" : "$eoriNumber",
-          |  "data" : {},
-          |  "createdAt" : "2022-09-05T15:58:44.188Z",
-          |  "lastUpdated" : "2022-09-07T10:33:23.472Z",
-          |  "submissionStatus" : "notSubmitted"
-          |}
-          |""".stripMargin)
+                                        |{
+                                        |  "_id" : "$uuid",
+                                        |  "mrn" : "$mrn",
+                                        |  "eoriNumber" : "$eoriNumber",
+                                        |  "data" : {},
+                                        |  "createdAt" : "2022-09-05T15:58:44.188Z",
+                                        |  "lastUpdated" : "2022-09-07T10:33:23.472Z",
+                                        |  "submissionStatus" : "notSubmitted"
+                                        |}
+                                        |""".stripMargin)
 
       "read correctly" in {
         val result = json.as[UserAnswers]
@@ -83,24 +83,24 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
           "isTransitional does not exist" must {
 
             val json: JsValue = Json.parse(s"""
-                 |{
-                 |  "_id" : "$uuid",
-                 |  "mrn" : "$mrn",
-                 |  "eoriNumber" : "$eoriNumber",
-                 |  "data" : "T+FWrvLPJMKyRZ1aoW8rdZmETyL89CdpWxaog0joG6B/hxCF",
-                 |  "createdAt" : {
-                 |    "$$date" : {
-                 |      "$$numberLong" : "1662393524188"
-                 |    }
-                 |  },
-                 |  "lastUpdated" : {
-                 |    "$$date" : {
-                 |      "$$numberLong" : "1662546803472"
-                 |    }
-                 |  },
-                 |  "submissionStatus" : "notSubmitted"
-                 |}
-                 |""".stripMargin)
+                                              |{
+                                              |  "_id" : "$uuid",
+                                              |  "mrn" : "$mrn",
+                                              |  "eoriNumber" : "$eoriNumber",
+                                              |  "data" : "T+FWrvLPJMKyRZ1aoW8rdZmETyL89CdpWxaog0joG6B/hxCF",
+                                              |  "createdAt" : {
+                                              |    "$$date" : {
+                                              |      "$$numberLong" : "1662393524188"
+                                              |    }
+                                              |  },
+                                              |  "lastUpdated" : {
+                                              |    "$$date" : {
+                                              |      "$$numberLong" : "1662546803472"
+                                              |    }
+                                              |  },
+                                              |  "submissionStatus" : "notSubmitted"
+                                              |}
+                                              |""".stripMargin)
 
             "read correctly" in {
               val result = json.as[UserAnswers]
@@ -125,24 +125,24 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
           implicit val format: Format[UserAnswers] = UserAnswers.sensitiveFormat(sensitiveFormats)
 
           val json: JsValue = Json.parse(s"""
-               |{
-               |  "_id" : "$uuid",
-               |  "mrn" : "$mrn",
-               |  "eoriNumber" : "$eoriNumber",
-               |  "data" : {},
-               |  "createdAt" : {
-               |    "$$date" : {
-               |      "$$numberLong" : "1662393524188"
-               |    }
-               |  },
-               |  "lastUpdated" : {
-               |    "$$date" : {
-               |      "$$numberLong" : "1662546803472"
-               |    }
-               |  },
-               |  "submissionStatus" : "notSubmitted"
-               |}
-               |""".stripMargin)
+                                            |{
+                                            |  "_id" : "$uuid",
+                                            |  "mrn" : "$mrn",
+                                            |  "eoriNumber" : "$eoriNumber",
+                                            |  "data" : {},
+                                            |  "createdAt" : {
+                                            |    "$$date" : {
+                                            |      "$$numberLong" : "1662393524188"
+                                            |    }
+                                            |  },
+                                            |  "lastUpdated" : {
+                                            |    "$$date" : {
+                                            |      "$$numberLong" : "1662546803472"
+                                            |    }
+                                            |  },
+                                            |  "submissionStatus" : "notSubmitted"
+                                            |}
+                                            |""".stripMargin)
 
           "read correctly" in {
             val result = json.as[UserAnswers]
@@ -157,4 +157,5 @@ class UserAnswersSpec extends SpecBase with AppWithDefaultMockFixtures {
       }
     }
   }
+
 }

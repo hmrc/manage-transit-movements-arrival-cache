@@ -21,4 +21,5 @@ object AppDependencies {
     "org.scalacheck"    %% "scalacheck"              % "1.20.0",
     "org.scalatestplus" %% "scalacheck-1-17"         % "3.2.18.0"
   ).map(_ % "test")
+
 }

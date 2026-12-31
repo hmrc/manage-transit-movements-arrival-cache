@@ -231,4 +231,5 @@ class SubmissionControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
       }
     }
   }
+
 }

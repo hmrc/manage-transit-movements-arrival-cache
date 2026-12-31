@@ -32,13 +32,13 @@ import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton()
 class SubmissionController @Inject() (
-  cc: ControllerComponents,
-  actions: Actions,
-  apiService: ApiService,
-  cacheRepository: CacheRepository,
-  lockRepository: LockRepository,
-  auditService: AuditService,
-  metricsService: MetricsService
+    cc: ControllerComponents,
+    actions: Actions,
+    apiService: ApiService,
+    cacheRepository: CacheRepository,
+    lockRepository: LockRepository,
+    auditService: AuditService,
+    metricsService: MetricsService
 )(implicit ec: ExecutionContext)
     extends BackendController(cc)
     with Logging {
@@ -46,57 +46,55 @@ class SubmissionController @Inject() (
   private def log(method: String, message: String, args: String*): String =
     s"SubmissionController:$method:${args.mkString(":")} - $message"
 
-  def post(): Action[JsValue] = actions.authenticateAndGetVersion().async(parse.json) {
-    implicit request =>
-      import request.*
-      body.validate[String] match {
-        case JsSuccess(mrn, _) =>
-          cacheRepository.get(mrn, eoriNumber).flatMap {
-            case Some(userAnswers) =>
-              apiService.submitDeclaration(userAnswers, phase).flatMap {
-                response =>
-                  metricsService.increment(response.status)
-                  response.status match {
-                    case status if is2xx(status) =>
-                      for {
-                        _ <- cacheRepository.set(userAnswers.metadata.copy(submissionStatus = SubmissionStatus.Submitted))
-                        _ <- lockRepository.unlock(eoriNumber, mrn)
-                      } yield {
-                        auditService.audit(ArrivalNotification, userAnswers)
-                        Ok(response.body)
-                      }
-                    case BAD_REQUEST =>
-                      logger.warn(log("post", "Bad request", eoriNumber, mrn))
-                      Future.successful(BadRequest)
-                    case e =>
-                      logger.error(log("post", s"Something went wrong: $e", eoriNumber, mrn))
-                      Future.successful(InternalServerError)
+  def post(): Action[JsValue] = actions.authenticateAndGetVersion().async(parse.json) { implicit request =>
+    import request.*
+    body.validate[String] match {
+      case JsSuccess(mrn, _) =>
+        cacheRepository.get(mrn, eoriNumber).flatMap {
+          case Some(userAnswers) =>
+            apiService.submitDeclaration(userAnswers, phase).flatMap { response =>
+              metricsService.increment(response.status)
+              response.status match {
+                case status if is2xx(status) =>
+                  for {
+                    _ <- cacheRepository.set(userAnswers.metadata.copy(submissionStatus = SubmissionStatus.Submitted))
+                    _ <- lockRepository.unlock(eoriNumber, mrn)
+                  } yield {
+                    auditService.audit(ArrivalNotification, userAnswers)
+                    Ok(response.body)
                   }
+                case BAD_REQUEST =>
+                  logger.warn(log("post", "Bad request", eoriNumber, mrn))
+                  Future.successful(BadRequest)
+                case e =>
+                  logger.error(log("post", s"Something went wrong: $e", eoriNumber, mrn))
+                  Future.successful(InternalServerError)
               }
-            case None =>
-              metricsService.increment(NOT_FOUND)
-              logger.error(log("post", "Could not find user answers", eoriNumber, mrn))
-              Future.successful(NotFound)
-          }
-        case JsError(errors) =>
-          metricsService.increment(BAD_REQUEST)
-          logger.warn(log("post", s"Failed to validate request body as String: $errors", eoriNumber))
-          Future.successful(BadRequest)
-      }
+            }
+          case None =>
+            metricsService.increment(NOT_FOUND)
+            logger.error(log("post", "Could not find user answers", eoriNumber, mrn))
+            Future.successful(NotFound)
+        }
+      case JsError(errors) =>
+        metricsService.increment(BAD_REQUEST)
+        logger.warn(log("post", s"Failed to validate request body as String: $errors", eoriNumber))
+        Future.successful(BadRequest)
+    }
   }
 
-  def get(mrn: String): Action[AnyContent] = actions.authenticateAndGetVersion().async {
-    implicit request =>
-      import request.*
-      apiService.get(mrn, phase).map {
-        case Some(Messages(Nil)) =>
-          logger.info(log("get", "No messages found for MRN", eoriNumber, mrn))
-          NoContent
-        case Some(messages) =>
-          Ok(Json.toJson(messages))
-        case None =>
-          logger.warn(log("get", "No arrival found for MRN", eoriNumber, mrn))
-          NotFound
-      }
+  def get(mrn: String): Action[AnyContent] = actions.authenticateAndGetVersion().async { implicit request =>
+    import request.*
+    apiService.get(mrn, phase).map {
+      case Some(Messages(Nil)) =>
+        logger.info(log("get", "No messages found for MRN", eoriNumber, mrn))
+        NoContent
+      case Some(messages) =>
+        Ok(Json.toJson(messages))
+      case None =>
+        logger.warn(log("get", "No arrival found for MRN", eoriNumber, mrn))
+        NotFound
+    }
   }
+
 }

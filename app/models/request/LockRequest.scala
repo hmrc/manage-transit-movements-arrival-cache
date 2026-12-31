@@ -19,4 +19,5 @@ package models.request
 import models.Lock
 import play.api.mvc.WrappedRequest
 
-case class LockRequest[A](authenticatedRequest: AuthenticatedRequest[A], lock: Lock) extends WrappedRequest[A](authenticatedRequest)
+case class LockRequest[A](authenticatedRequest: AuthenticatedRequest[A], lock: Lock)
+    extends WrappedRequest[A](authenticatedRequest)

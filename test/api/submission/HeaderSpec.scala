@@ -44,90 +44,85 @@ class HeaderSpec extends SpecBase with ScalaCheckPropertyChecks {
 
       def uA(officeOfDestinationCountryId: String): UserAnswers = {
         val json: JsValue = Json.parse(s"""
-             |{
-             |  "_id" : "$uuid",
-             |  "mrn" : "$mrn",
-             |  "eoriNumber" : "$eoriNumber",
-             |  "isSubmitted" : false,
-             |  "data" : {
-             |    "identification" : {
-             |      "destinationOffice" : {
-             |        "id" : "foo",
-             |        "name" : "Belfast EPU",
-             |        "phoneNumber" : "+44 (0)3000 523068",
-             |        "countryId" : "$officeOfDestinationCountryId"
-             |      }
-             |    }
-             |  },
-             |  "createdAt" : "2022-09-05T15:58:44.188Z",
-             |  "lastUpdated" : "2022-09-07T10:33:23.472Z",
-             |  "submissionStatus" : "notSubmitted"
-             |}
-             |""".stripMargin)
+                                          |{
+                                          |  "_id" : "$uuid",
+                                          |  "mrn" : "$mrn",
+                                          |  "eoriNumber" : "$eoriNumber",
+                                          |  "isSubmitted" : false,
+                                          |  "data" : {
+                                          |    "identification" : {
+                                          |      "destinationOffice" : {
+                                          |        "id" : "foo",
+                                          |        "name" : "Belfast EPU",
+                                          |        "phoneNumber" : "+44 (0)3000 523068",
+                                          |        "countryId" : "$officeOfDestinationCountryId"
+                                          |      }
+                                          |    }
+                                          |  },
+                                          |  "createdAt" : "2022-09-05T15:58:44.188Z",
+                                          |  "lastUpdated" : "2022-09-07T10:33:23.472Z",
+                                          |  "submissionStatus" : "notSubmitted"
+                                          |}
+                                          |""".stripMargin)
 
         json.as[UserAnswers]
       }
 
       "convert to API format" when {
-        "GB office of departure" in {
-          forAll(Gen.alphaNumStr) {
-            messageIdentification =>
-              when(mockDateTimeService.now).thenReturn(dateTime)
-              when(mockMessageIdentificationService.randomIdentifier).thenReturn(messageIdentification)
+        "GB office of departure" in
+          forAll(Gen.alphaNumStr) { messageIdentification =>
+            when(mockDateTimeService.now).thenReturn(dateTime)
+            when(mockMessageIdentificationService.randomIdentifier).thenReturn(messageIdentification)
 
-              val result = header.message(uA("GB"))
+            val result = header.message(uA("GB"))
 
-              result.messageSender shouldEqual eoriNumber
-              result.messageRecipient shouldEqual "NTA.GB"
-              result.preparationDateAndTime shouldEqual XMLCalendar("2020-01-01T00:00:00")
-              result.messageIdentification shouldEqual messageIdentification
-              result.messageType shouldEqual CC007C
-              result.correlationIdentifier should not be defined
+            result.messageSender shouldEqual eoriNumber
+            result.messageRecipient shouldEqual "NTA.GB"
+            result.preparationDateAndTime shouldEqual XMLCalendar("2020-01-01T00:00:00")
+            result.messageIdentification shouldEqual messageIdentification
+            result.messageType shouldEqual CC007C
+            result.correlationIdentifier should not be defined
           }
-        }
 
-        "XI office of departure" in {
-          forAll(Gen.alphaNumStr) {
-            messageIdentification =>
-              when(mockDateTimeService.now).thenReturn(dateTime)
-              when(mockMessageIdentificationService.randomIdentifier).thenReturn(messageIdentification)
+        "XI office of departure" in
+          forAll(Gen.alphaNumStr) { messageIdentification =>
+            when(mockDateTimeService.now).thenReturn(dateTime)
+            when(mockMessageIdentificationService.randomIdentifier).thenReturn(messageIdentification)
 
-              val result = header.message(uA("XI"))
+            val result = header.message(uA("XI"))
 
-              result.messageSender shouldEqual eoriNumber
-              result.messageRecipient shouldEqual "NTA.XI"
-              result.preparationDateAndTime shouldEqual XMLCalendar("2020-01-01T00:00:00")
-              result.messageIdentification shouldEqual messageIdentification
-              result.messageType shouldEqual CC007C
-              result.correlationIdentifier should not be defined
+            result.messageSender shouldEqual eoriNumber
+            result.messageRecipient shouldEqual "NTA.XI"
+            result.preparationDateAndTime shouldEqual XMLCalendar("2020-01-01T00:00:00")
+            result.messageIdentification shouldEqual messageIdentification
+            result.messageType shouldEqual CC007C
+            result.correlationIdentifier should not be defined
           }
-        }
       }
 
       "fail to convert to API format" when {
-        "undefined office of departure" in {
-          forAll(Gen.alphaNumStr) {
-            messageIdentification =>
-              when(mockDateTimeService.now).thenReturn(dateTime)
-              when(mockMessageIdentificationService.randomIdentifier).thenReturn(messageIdentification)
+        "undefined office of departure" in
+          forAll(Gen.alphaNumStr) { messageIdentification =>
+            when(mockDateTimeService.now).thenReturn(dateTime)
+            when(mockMessageIdentificationService.randomIdentifier).thenReturn(messageIdentification)
 
-              val json: JsValue = Json.parse(s"""
-                   |{
-                   |  "_id" : "$uuid",
-                   |  "mrn" : "$mrn",
-                   |  "eoriNumber" : "$eoriNumber",
-                   |  "isSubmitted" : false,
-                   |  "data" : {},
-                   |  "createdAt" : "2022-09-05T15:58:44.188Z",
-                   |  "lastUpdated" : "2022-09-07T10:33:23.472Z",
-                   |  "submissionStatus" : "notSubmitted"
-                   |}
-                   |""".stripMargin)
+            val json: JsValue = Json.parse(s"""
+                                              |{
+                                              |  "_id" : "$uuid",
+                                              |  "mrn" : "$mrn",
+                                              |  "eoriNumber" : "$eoriNumber",
+                                              |  "isSubmitted" : false,
+                                              |  "data" : {},
+                                              |  "createdAt" : "2022-09-05T15:58:44.188Z",
+                                              |  "lastUpdated" : "2022-09-07T10:33:23.472Z",
+                                              |  "submissionStatus" : "notSubmitted"
+                                              |}
+                                              |""".stripMargin)
 
-              an[Exception] should be thrownBy header.message(json.as[UserAnswers])
+            an[Exception] should be thrownBy header.message(json.as[UserAnswers])
           }
-        }
       }
     }
   }
+
 }

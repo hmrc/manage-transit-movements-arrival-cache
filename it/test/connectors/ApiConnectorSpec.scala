@@ -30,7 +30,7 @@ import scala.xml.NodeSeq
 
 class ApiConnectorSpec extends ItSpecBase with WireMockServerHandler {
 
-  implicit override val hc: HeaderCarrier = HeaderCarrier(
+  override implicit val hc: HeaderCarrier = HeaderCarrier(
     otherHeaders = Seq(ACCEPT -> "application/vnd.hmrc.2.1+json")
   )
 
@@ -286,35 +286,35 @@ class ApiConnectorSpec extends ItSpecBase with WireMockServerHandler {
 
       val response: String =
         s"""
-          |{
-          |  "_links": {
-          |    "self": {
-          |      "href": "/customs/transits/movements/arrivals/$arrivalId/messages"
-          |    },
-          |    "arrival": {
-          |      "href": "/customs/transits/movements/arrivals/$arrivalId"
-          |    }
-          |  },
-          |  "totalCount": 1,
-          |  "messages": [
-          |    {
-          |      "_links": {
-          |        "self": {
-          |          "href": "/customs/transits/movements/arrivals/$arrivalId/messages/634982098f02f00a"
-          |        },
-          |        "arrival": {
-          |          "href": "/customs/transits/movements/arrivals/$arrivalId"
-          |        }
-          |      },
-          |      "id": "$messageId",
-          |      "arrivalId": "$arrivalId",
-          |      "received": "2022-11-10T15:32:51.459Z",
-          |      "type": "IE007",
-          |      "status": "Success"
-          |    }
-          |  ]
-          |}
-          |""".stripMargin
+           |{
+           |  "_links": {
+           |    "self": {
+           |      "href": "/customs/transits/movements/arrivals/$arrivalId/messages"
+           |    },
+           |    "arrival": {
+           |      "href": "/customs/transits/movements/arrivals/$arrivalId"
+           |    }
+           |  },
+           |  "totalCount": 1,
+           |  "messages": [
+           |    {
+           |      "_links": {
+           |        "self": {
+           |          "href": "/customs/transits/movements/arrivals/$arrivalId/messages/634982098f02f00a"
+           |        },
+           |        "arrival": {
+           |          "href": "/customs/transits/movements/arrivals/$arrivalId"
+           |        }
+           |      },
+           |      "id": "$messageId",
+           |      "arrivalId": "$arrivalId",
+           |      "received": "2022-11-10T15:32:51.459Z",
+           |      "type": "IE007",
+           |      "status": "Success"
+           |    }
+           |  ]
+           |}
+           |""".stripMargin
 
       "success when phase 5" in {
         server.stubFor(
@@ -347,4 +347,5 @@ class ApiConnectorSpec extends ItSpecBase with WireMockServerHandler {
       }
     }
   }
+
 }
